@@ -6,6 +6,7 @@ import { buildPlaceholder, type BuiltModel } from './models/buildings';
 import { box, mat, teamMaterial } from './models/kit';
 import { bakedGlb, finalPropPath } from './models/library';
 import { COLORS, TEAM } from './palette';
+import { OCCLUDER_LAYER } from './post';
 
 /**
  * A structure on screen: final prop GLB (`models/props/<id>.glb`, the Town Center per age as
@@ -62,6 +63,7 @@ export class StructureView {
 
   private attachModel(): void {
     this.root.add(this.model.group);
+    this.model.group.traverse((o) => o.layers.enable(OCCLUDER_LAYER));
     this.flutter = [];
     this.model.group.traverse((o) => {
       if (o.userData['flutter']) this.flutter.push(o as THREE.Mesh);

@@ -150,6 +150,8 @@ export interface ResourceSite {
   amount: number;
   /** Farm sites belong to a structure. */
   structure: number;
+  /** Trees: index into `map.decor` (the view removes the tree when it is felled). */
+  decor?: number;
 }
 
 export interface Projectile {
@@ -207,6 +209,7 @@ export type GameEvent =
   | { kind: 'tcAttacked' }
   | { kind: 'bounty'; gold: number; x: number; y: number }
   | { kind: 'deposit'; resource: Resource; amount: number }
+  | { kind: 'treeFelled'; decor: number; x: number; y: number }
   | { kind: 'won' }
   | { kind: 'lost' }
   | { kind: 'notice'; text: string };

@@ -20,36 +20,22 @@ Sheets then go to game-pack-generator with `art/GENERATOR.md` as the handoff.
 Communication with game-pack-generator goes through `~/Desktop/aoe-prompts/coms` (copies of the decisions are kept
 in `art/`).
 
-## Units → `public/models/units/unit_<id>.glb` (+ `unit_<id>.mask.png`)
+## Units → `public/models/placeholder/gpg/` (bodies and gear props)
 
-3D, with the turnaround sheet painted on and an unlit material. Spec: `art/UNITS-3D-DECISION.md`. The team mask is a
-greyscale PNG in the texture's UV layout (white = team); without it the game recolours the clearly blue pixels.
+game-pack-generator's `lowpoly` figures, one body per unit line, upgrades shown by gear. The table unit → body +
+gear is in `art/ROSTER-LOWPOLY.md`; the game's mapping is `src/view/models/catalog.ts` (copy the generator's
+`character-*.glb` / `prop-*.glb` files in under their own names and update the mapping). Villagers alternate
+between `character-farmer` (even ids) and `character-villager` (odd ids).
 
-| id | sheet |
-|---|---|
-| `villager` | 10 / 11 |
-| `militia` | 02 |
-| `man_at_arms` | 01 |
-| `long_swordsman` | 03 |
-| `spearman`, `pikeman` | 04 |
-| `skirmisher` | 05 |
-| `archer` | 06 |
-| `crossbowman` | 07 |
-| `scout`, `light_cavalry` | 08 (rider) |
-| `knight` | 09 (rider) |
-| `longbowman` | 12 |
-| `throwing_axeman` | 13 |
-| `mangudai` | 14 (rider) |
-| `teutonic_knight` | 15 |
-| `battering_ram` | 40 (siege, as a unit GLB) |
-| `horse` | Quaternius or gpg quadruped (prompt.md §1.6), with a `saddle` empty — not wired yet: riders still sit on the code-built horse (see PROGRESS.md) |
+Team colour: palette cell 17 (column 1, row 2 of the 8 × 8 palette), repainted for both sides. No masks.
 
-Weapons are expected inside the unit GLB (parented to `handslot.r` / `handslot.l`) or baked in.
+A full unit GLB at `public/models/units/unit_<id>.glb` still overrides the mapping (it must carry its own weapons).
+The horse goes to `public/models/units/unit_horse.glb` with a `saddle` empty: not wired yet, riders still sit on the
+code-built horse (see PROGRESS.md).
+
 Clip names the game looks for, in order (first match wins), see `src/view/models/catalog.ts`:
 `idle`, `walk`, `run`, `die`, `attack_melee`, `attack_bow`, `attack_crossbow`, `attack_throw`,
 `chop`, `mine`, `forage`, `build`, `carry_walk`, `ride_idle`, `ride_attack`.
-Team colour: the painted blue parts, marked in the mask; the game repaints them red for the attacker. (Older
-palette-style GLBs: cell 17, column 1, row 2 of the 8 × 8 palette.)
 
 ## Props → `public/models/props/<id>.glb`
 
@@ -58,7 +44,7 @@ Metres, origin at the footprint centre on the ground (1 tile = 2 m), as prompt.m
 `watch_tower`, `guard_tower`, `keep`, `pike_garrison`, `mangonel_tower`, `scorpion`,
 `bombard_tower`, `palisade`, `stone_wall`, `barracks`, `archery_range`, `stable`, `blacksmith`,
 `castle`, `farm`, `town_center_dark`, `town_center_feudal`, `town_center_castle`,
-`town_center_imperial`, `resource_berries`, `resource_gold`, `resource_stone`, `resource_wood`,
+`town_center_imperial`, `resource_berries`, `resource_gold`, `resource_stone`,
 `tree_oak`, `tree_pine`, `tree_birch`, `rock`, `bush`, `stump`.
 
 ## Textures and UI (image generation, used directly)

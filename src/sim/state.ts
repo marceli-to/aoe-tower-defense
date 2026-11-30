@@ -42,6 +42,11 @@ export function createGame(setup: GameSetup): GameState {
   for (const r of map.resources) {
     s.sites.push({ id: s.nextId++, type: r.type, resource: r.type === 'berries' ? 'food' : r.type, x: r.x, y: r.y, amount: r.amount, structure: 0 });
   }
+  // Every standing tree is wood.
+  map.decor.forEach((d, i) => {
+    if (!d.blocking || (d.type !== 'oak' && d.type !== 'pine' && d.type !== 'birch')) return;
+    s.sites.push({ id: s.nextId++, type: 'wood', resource: 'wood', x: Math.floor(d.x), y: Math.floor(d.y), amount: BALANCE.treeWood, structure: 0, decor: i });
+  });
   const tc = addStructure(s, 'town_center', map.townCenter.x, map.townCenter.y, 1, {});
   s.tcId = tc.id;
   // Starting villagers stand in a ring in front of the Town Center.

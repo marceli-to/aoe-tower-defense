@@ -611,7 +611,8 @@ export class GameController {
     }
     // Villagers: resources, farms, repairs.
     if (villagers.length) {
-      const site = s.sites.find((site) => site.amount > 0 && siteDistance(site, tile.x, tile.y) < (site.type === 'farm' ? 1.1 : 0.6));
+      const farm = s.sites.find((site) => site.amount > 0 && site.type === 'farm' && siteDistance(site, tile.x, tile.y) < 1.1);
+      const site = farm ?? this.view.pickSite(s, x, y);
       if (site) {
         this.send({ kind: 'gather', units: villagers, site: site.id });
         const rest = ids.filter((id) => !villagers.includes(id));
@@ -857,13 +858,17 @@ export class GameController {
     // Tile (x, y) → diamond: rotate 45°, squash vertically 2:1-ish to match the view.
     const k = size / (w + h);
     const to = (x: number, y: number): [number, number] => [(x - y) * k + size / 2, (x + y) * k * 0.5 + size / 4];
-    if (!this.miniBase || this.miniBase.width !== size) this.miniBase = this.paintMinimapBase(size, to);
+    if (!this.miniBase || this.miniBase.width !== size || this.miniVersion !== this.state.gridVersion) {
+      this.miniBase = this.paintMinimapBase(size, to);
+      this.miniVersion = this.state.gridVersion;
+    }
     ctx.drawImage(this.miniBase, 0, 0);
     this.drawMinimapLive(ctx, size, k, to);
     ctx.restore();
   }
 
   private miniBase: HTMLCanvasElement | null = null;
+  private miniVersion = -1;
 
   private paintMinimapBase(size: number, to: (x: number, y: number) => [number, number]): HTMLCanvasElement {
     const s = this.state;
@@ -889,7 +894,8 @@ export class GameController {
       }
     }
     for (const d of s.map.decor) {
-      if (!d.blocking) continue;
+      // Felled trees leave the map.
+      if (!d.blocking || s.grid.staticBlock[Math.floor(d.y) * s.grid.w + Math.floor(d.x)] === 0) continue;
       const [a, b] = to(d.x, d.y);
       ctx.fillStyle = '#2b4420';
       ctx.fillRect(a - 1, b - 0.5, 2, 1.5);
@@ -901,7 +907,7 @@ export class GameController {
     const s = this.state;
     void size;
     for (const site of s.sites) {
-      if (site.amount <= 0) continue;
+      if (site.amount <= 0 || site.decor !== undefined) continue;
       const [a, b] = to(site.x + 0.5, site.y + 0.5);
       ctx.fillStyle = site.resource === 'gold' ? '#f1c232' : site.resource === 'stone' ? '#c9c4b8' : site.resource === 'food' ? '#c0364a' : '#7a5a32';
       ctx.fillRect(a - 2, b - 1.5, 4, 3);

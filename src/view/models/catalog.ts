@@ -21,12 +21,14 @@ export interface UnitLook {
 
 const GPG = 'models/placeholder/gpg/';
 const CH = {
+  farmer: `${GPG}character-farmer.glb`,
+  villager: `${GPG}character-villager.glb`,
   knight: `${GPG}character-knight-lowpoly.glb`,
   shield: `${GPG}character-shieldbearer.glb`,
   berserker: `${GPG}character-berserker.glb`,
   archer: `${GPG}character-archer.glb`,
-  healer: `${GPG}character-healer.glb`,
-  wizard: `${GPG}character-wizard.glb`,
+  rogue: `${GPG}character-rogue.glb`,
+  paladin: `${GPG}character-paladin.glb`,
 };
 const W = {
   sword: `${GPG}prop-sword-knight.glb`,
@@ -41,30 +43,36 @@ const W = {
 const R = 'handslot.r' as const;
 const L = 'handslot.l' as const;
 
+/**
+ * The lowpoly roster (art/ROSTER-LOWPOLY.md): one body per line, upgrades shown by gear.
+ * Stand-ins until the generator delivers them: spear, pike and javelin → short sword;
+ * short bow and longbow → crossbow; the horse and the ram are built in code.
+ */
 const PLACEHOLDER: Record<UnitId, Omit<UnitLook, 'final'>> = {
-  villager: { model: CH.healer, weapons: [], height: 1.7, mount: null },
-  militia: { model: CH.berserker, weapons: [{ path: W.axeR, bone: R }], height: 1.75, mount: null },
+  villager: { model: CH.farmer, weapons: [], height: 1.7, mount: null },
+  militia: { model: CH.knight, weapons: [{ path: W.shortSword, bone: R }], height: 1.75, mount: null },
   man_at_arms: { model: CH.knight, weapons: [{ path: W.sword, bone: R }, { path: W.roundShield, bone: L }], height: 1.8, mount: null },
   long_swordsman: { model: CH.shield, weapons: [{ path: W.shortSword, bone: R }, { path: W.towerShield, bone: L }], height: 1.85, mount: null },
   spearman: { model: CH.knight, weapons: [{ path: W.shortSword, bone: R }], height: 1.8, mount: null },
   pikeman: { model: CH.shield, weapons: [{ path: W.shortSword, bone: R }], height: 1.85, mount: null },
-  skirmisher: { model: CH.archer, weapons: [], height: 1.75, mount: null },
+  skirmisher: { model: CH.rogue, weapons: [{ path: W.shortSword, bone: R }], height: 1.75, mount: null },
   archer: { model: CH.archer, weapons: [{ path: W.crossbow, bone: R }], height: 1.75, mount: null },
   crossbowman: { model: CH.archer, weapons: [{ path: W.crossbow, bone: R }], height: 1.8, mount: null },
-  scout: { model: CH.knight, weapons: [{ path: W.shortSword, bone: R }], height: 1.7, mount: 'horse' },
+  scout: { model: CH.rogue, weapons: [{ path: W.shortSword, bone: R }], height: 1.7, mount: 'horse' },
   light_cavalry: { model: CH.knight, weapons: [{ path: W.sword, bone: R }], height: 1.7, mount: 'horse' },
-  knight: { model: CH.shield, weapons: [{ path: W.sword, bone: R }, { path: W.roundShield, bone: L }], height: 1.75, mount: 'horse' },
+  knight: { model: CH.paladin, weapons: [{ path: W.sword, bone: R }, { path: W.roundShield, bone: L }], height: 1.75, mount: 'horse' },
   battering_ram: { model: null, weapons: [], height: 2.5, mount: 'ram' },
   longbowman: { model: CH.archer, weapons: [{ path: W.crossbow, bone: R }], height: 1.85, mount: null },
   throwing_axeman: { model: CH.berserker, weapons: [{ path: W.axeR, bone: R }, { path: W.axeL, bone: L }], height: 1.8, mount: null },
   mangudai: { model: CH.archer, weapons: [{ path: W.crossbow, bone: R }], height: 1.7, mount: 'horse' },
-  teutonic_knight: { model: CH.shield, weapons: [{ path: W.sword, bone: R }, { path: W.towerShield, bone: L }], height: 2.0, mount: null },
+  teutonic_knight: { model: CH.paladin, weapons: [{ path: W.sword, bone: R }, { path: W.towerShield, bone: L }], height: 2.0, mount: null },
 };
 
 const RIDERS: readonly UnitId[] = ['scout', 'light_cavalry', 'knight', 'mangudai'];
 
-export function unitLook(id: UnitId): UnitLook {
-  const p = PLACEHOLDER[id];
+/** `uid` picks a variant where a line has two bodies (villagers: odd ids are women). */
+export function unitLook(id: UnitId, uid = 0): UnitLook {
+  const p = id === 'villager' && uid % 2 === 1 ? { ...PLACEHOLDER.villager, model: CH.villager, height: 1.65 } : PLACEHOLDER[id];
   const final = finalUnitPath(id);
   if (final) return { model: final, weapons: [], height: p.height, mount: RIDERS.includes(id) ? 'horse' : null, final: true };
   return { ...p, final: false };
@@ -78,6 +86,7 @@ export function unitModelPaths(): string[] {
     if (l.model) out.add(l.model);
     for (const w of l.weapons) out.add(w.path);
   }
+  out.add(CH.villager);
   const horse = 'models/units/unit_horse.glb';
   if (finalUnitPath('horse')) out.add(horse);
   return [...out];

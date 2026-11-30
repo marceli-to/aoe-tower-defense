@@ -8,6 +8,7 @@ import type { Command } from './commands';
 import { placeError } from './commands';
 import { canAfford, structureCost } from './stats';
 import { popCap, techAvailable, villagerCount } from './structures';
+import { siteOpen } from './villagers';
 import type { GameState } from './types';
 
 /**
@@ -152,7 +153,7 @@ export function defenderBotCommands(s: GameState): Command[] {
     const poor = res.reduce((a, b) => (s.resources[a] < s.resources[b] ? a : b));
     if (s.resources[rich] > 700 && s.resources[poor] < 200) {
       const mover = vills.find((v) => v.job?.kind === 'gather' && s.sites.find((x) => x.id === (v.job as { site: number }).site)?.resource === rich);
-      const site = s.sites.filter((x) => x.resource === poor && x.amount > 0).sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y))[0];
+      const site = s.sites.filter((x) => x.resource === poor && x.amount > 0 && siteOpen(s, x)).sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y))[0];
       if (mover && site) {
         out.push({ kind: 'gather', units: [mover.id], site: site.id });
         assigned[rich]--;
@@ -164,7 +165,7 @@ export function defenderBotCommands(s: GameState): Command[] {
     if (v.job || v.ordered || v.targetKind) continue;
     const want = (Object.keys(share) as Resource[]).sort((a, b) => assigned[a] / vills.length - share[a] - (assigned[b] / vills.length - share[b]));
     for (const r of want) {
-      const sites = s.sites.filter((x) => x.resource === r && x.amount > 0).sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y));
+      const sites = s.sites.filter((x) => x.resource === r && x.amount > 0 && siteOpen(s, x)).sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y));
       if (sites.length) {
         out.push({ kind: 'gather', units: [v.id], site: sites[0]!.id });
         assigned[r]++;

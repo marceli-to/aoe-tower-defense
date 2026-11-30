@@ -13,6 +13,8 @@ export const BALANCE = {
   /** Gathering: units per second while working, how much a villager carries, per resource. */
   gatherRate: { food: 1.2, wood: 1.05, gold: 0.95, stone: 0.95 } satisfies Record<Resource, number>,
   carry: 12,
+  /** Wood in each tree (every blocking oak, pine and birch on the map is a wood source). */
+  treeWood: 100,
   /** Repair: hit points per second per villager, and what a full repair costs as a share of the build cost's main resource. */
   repairRate: 12,
   repairCostPerHp: 0.5,

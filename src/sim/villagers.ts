@@ -3,6 +3,7 @@ import { STRUCTURES } from '../data/structures';
 import type { Resource } from '../data/types';
 import { aliveStructure, distToStructure } from './combat';
 import { followPath, goTo } from './movement';
+import { walkable } from './map';
 import { nearestUnit, type SpatialIndex } from './spatial';
 import type { GameState, ResourceSite, Unit } from './types';
 import { fight, setTarget } from './units';
@@ -15,7 +16,7 @@ import { fight, setTarget } from './units';
 
 /** Distance from a villager to where it works a site: mines and bushes block their tile, wood and farms are walked onto. */
 export function siteDistance(site: ResourceSite, x: number, y: number): number {
-  if (site.type === 'wood') return Math.hypot(site.x + 0.5 - x, site.y + 0.5 - y);
+  if (site.type === 'wood' && site.decor === undefined) return Math.hypot(site.x + 0.5 - x, site.y + 0.5 - y);
   if (site.type === 'farm') return Math.hypot(site.x - x, site.y - y);
   const dx = Math.max(site.x - x, 0, x - (site.x + 1));
   const dy = Math.max(site.y - y, 0, y - (site.y + 1));
@@ -32,11 +33,17 @@ export function siteById(s: GameState, id: number): ResourceSite | undefined {
   return s.sites.find((x) => x.id === id);
 }
 
-function nearestSite(s: GameState, resource: Resource, x: number, y: number, maxD: number): ResourceSite | null {
+/** Can a villager stand next to it? (Trees deep in the forest can't be reached until the outer ones fall.) */
+export function siteOpen(s: GameState, site: ResourceSite): boolean {
+  if (site.type === 'farm' || (site.type === 'wood' && site.decor === undefined)) return true;
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => walkable(s.grid, site.x + dx!, site.y + dy!));
+}
+
+export function nearestSite(s: GameState, resource: Resource, x: number, y: number, maxD: number): ResourceSite | null {
   let best: ResourceSite | null = null;
   let bestD = Infinity;
   for (const site of s.sites) {
-    if (site.resource !== resource || site.amount <= 0) continue;
+    if (site.resource !== resource || site.amount <= 0 || !siteOpen(s, site)) continue;
     const d = Math.hypot(site.x - x, site.y - y);
     if (d < bestD && d <= maxD) {
       best = site;
@@ -128,7 +135,10 @@ function gather(s: GameState, u: Unit, dt: number, siteId: number): void {
     u.carrying += take;
     site.amount -= take;
     u.workTimer += dt;
-    if (site.amount <= 0.001) site.amount = 0;
+    if (site.amount <= 0.001) {
+      site.amount = 0;
+      if (site.decor !== undefined) fellTree(s, site);
+    }
     return;
   }
   u.state = 'move';
@@ -178,4 +188,11 @@ function repair(s: GameState, u: Unit, dt: number, id: number): void {
   const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
   if (u.repathIn <= 0 && (u.path.length === 0 || u.pathIndex >= u.path.length || Math.hypot(u.goalX - c.x, u.goalY - c.y) > 0.1)) goTo(s, u, c.x, c.y);
   followPath(s, u, dt, 0.05);
+}
+
+/** A tree is used up: it falls, its tile opens up, and the view takes the tree away. */
+function fellTree(s: GameState, site: ResourceSite): void {
+  s.grid.staticBlock[site.y * s.grid.w + site.x] = 0;
+  s.gridVersion++;
+  s.events.push({ kind: 'treeFelled', decor: site.decor!, x: site.x, y: site.y });
 }

@@ -6,12 +6,10 @@ import type { Unit } from '../sim/types';
 import { TILE } from './camera';
 import { box, cyl, mat } from './models/kit';
 import { CLIP_NAMES, unitLook, type ClipPurpose, type UnitLook } from './models/catalog';
-import { loaded, teamMask } from './models/library';
-import { recolored, recoloredBlue, recoloredMask } from './models/recolor';
-
-/** The muted red the sheet-painted units use for the attacker (matches the sheets' muted blue). */
-export const TEAM_RED_PAINTED = '#8f3528';
+import { loaded } from './models/library';
+import { recolored } from './models/recolor';
 import { COLORS, TEAM } from './palette';
+import { SILHOUETTE_LAYER } from './post';
 
 /**
  * One unit on screen: a cloned rigged GLB with its own AnimationMixer (plan §3 perf notes: shared
@@ -41,21 +39,6 @@ function teamMaterial(src: THREE.Material, side: Side, key: string): THREE.Mater
   let m = teamMats.get(k);
   if (m) return m;
   const s = src as THREE.MeshStandardMaterial;
-  if ((src as THREE.MeshBasicMaterial).isMeshBasicMaterial) {
-    // Unlit and hand-painted (KHR_materials_unlit): the light is in the paint. Blue is the colour it
-    // is painted in, so only the attacker is recoloured, by hue.
-    // With a team mask next to the GLB (`unit_<id>.mask.png`) only the masked pixels change; without one, every clearly blue pixel.
-    const mask = teamMask(key);
-    const map =
-      s.map && side === 'att'
-        ? mask
-          ? recoloredMask(s.map, mask, TEAM_RED_PAINTED, `${key}:${s.map.uuid}:${side}`)
-          : recoloredBlue(s.map, TEAM_RED_PAINTED, `${key}:${s.map.uuid}:${side}`)
-        : s.map;
-    m = new THREE.MeshBasicMaterial({ map, color: 0xffffff, transparent: s.transparent, alphaTest: s.alphaTest });
-    teamMats.set(k, m);
-    return m;
-  }
   const map = s.map ? recolored(s.map, [{ cell: TEAM_CELL, rows: 8, color: TEAM[side] }], `${key}:${s.map.uuid}:${side}`) : null;
   // Lambert reads closer to the painted pre-rendered look and is cheaper than PBR.
   m = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : s.color, transparent: s.transparent, alphaTest: s.alphaTest });
@@ -163,7 +146,7 @@ export class UnitView {
   constructor(u: Unit) {
     this.type = u.type;
     this.side = u.side;
-    this.look = unitLook(u.type);
+    this.look = unitLook(u.type, u.id);
     const look = this.look;
     let riderY = 0;
     if (look.mount === 'horse') {
@@ -176,6 +159,10 @@ export class UnitView {
       this.root.add(this.ram.group);
     }
     if (look.model) this.buildModel(look, u.side, riderY);
+    // Also on the side's silhouette layer (drawn where trees or buildings hide the unit).
+    this.root.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) o.layers.enable(SILHOUETTE_LAYER[u.side]);
+    });
     this.barHeight = (look.mount === 'ram' ? 2.6 : look.height + riderY) + 0.35;
     this.muzzleHeight = riderY + look.height * 0.7;
     this.baseY = 0;
@@ -287,6 +274,8 @@ export class UnitView {
     if (u.state === 'dead') {
       if (!this.dead) {
         this.dead = true;
+        // Corpses get no silhouette (they sink into the ground).
+        this.root.traverse((o) => o.layers.disable(SILHOUETTE_LAYER[this.side]));
         if (this.mixer) {
           const a = this.action('die');
           if (a) {

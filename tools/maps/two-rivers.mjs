@@ -109,10 +109,7 @@ const resources = [
   { type: 'gold', x: 37, y: 28, amount: 2500 },
   { type: 'stone', x: 34, y: 37, amount: 2000 },
   { type: 'stone', x: 35, y: 37, amount: 2000 },
-  { type: 'wood', x: 37, y: 33, amount: 3000 },
-  { type: 'wood', x: 37, y: 35, amount: 3000 },
-  { type: 'wood', x: 30, y: 37, amount: 3000 },
-  { type: 'wood', x: 25, y: 37, amount: 3000 },
+  // Wood: every tree is a source (BALANCE.treeWood), no separate sites.
 ];
 
 // Forest: the map edges (except where the lanes enter) and clumps; the woodline behind the base.

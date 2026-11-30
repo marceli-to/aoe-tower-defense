@@ -26,13 +26,17 @@ has commands and controls.
 ## Decisions (don't re-open without a reason)
 
 - Working title **Bastion of Ages**. Never "Age of Empires" anywhere public.
-- **Units are 3D GLBs with the turnaround sheet painted on.** The material is unlit; the game's sun only casts
-  shadows. The attacker's red comes from `unit_<id>.mask.png`, or from recolouring blue pixels when there is no
-  mask. Pre-rendered sprites were tried and dropped: at game size they look about the same, and the GLB has real
-  shadows, smooth motion and about 1 MB instead of about 70 MB of GPU memory.
+- **Units: Heerschar look (`lowpoly` style from game-pack-generator), one body per line, upgrades shown by gear**
+  (decided 2026-11-30, `art/ROSTER-LOWPOLY.md`). Team colour on palette cell 17 (no masks). The roster table
+  (unit → body + weapon/shield) is in that file. Earlier routes were dropped: pre-rendered sprites, then
+  sheet-painted `rts` GLBs. The game uses it since 2026-11-30 (`src/view/models/catalog.ts`); the mask
+  recolouring and the `rts` GLBs are deleted.
 - **Camera** is fixed orthographic, 30° elevation and 45° azimuth, 3 zoom steps. It pans with arrows, the screen
   edge or middle-drag, **not WASD**: the command grid uses the Q W E R T / A S D F G / Z X C V B keys.
 - The tower line (watch → guard → keep) stays 1×1, so upgrades never change the footprint.
+- **Wood comes from the trees** (100 per tree; felled trees disappear and open their tile). There are no log stacks.
+- Units hidden behind trees or buildings (not behind other units) show as a team-coloured silhouette
+  (`SilhouettePass` in `src/view/post.ts`; occluders are on `OCCLUDER_LAYER`).
 - A building may not seal off a resource, a unit, the Town Center or a lane end (`placeError` in `src/sim/commands.ts`).
 - Every tuning number lives in `src/data/`. The sim (`src/sim/`) stays pure (enforced by a test).
 
@@ -41,19 +45,22 @@ has commands and controls.
 - Plan milestones **0–9 done** and playable end to end on placeholders. Milestone 11 (juice and audio) is partly
   done; milestone 12 (balance) has its harness.
 - **Perf:** 200 animated GLB units at 60 fps on this Mac. Not yet checked on an integrated-GPU laptop.
-- **Balance** (Standard, scripted defender, 2 seeds): 25/32 wins. Mongols → Britons is the only matchup without a
-  win (lost at waves 18 and 20). Britons is the weakest defender.
-- **Art in the game:** the man-at-arms (`public/models/units/unit_man_at_arms.glb`, no mask yet). Everything else
-  is still a placeholder (gpg figures, buildings built in code, procedural terrain and icons).
-- **Waiting on the generator:** a reply to `coms/UNITS-3D-DECISION.md`, then, in order: sheet 16 (weapons and
-  shields), a man-at-arms mask, militia (02), long swordsman (03), then the rest in sheet order.
-- Everything is committed and pushed.
+- **Balance** (Standard, scripted defender, 2 seeds): 28/32 wins; every matchup has at least one win.
+- **Art in the game:** every unit uses its roster body (`public/models/placeholder/gpg/`). Stand-ins until the
+  generator delivers: spear, pike and javelin → short sword; short bow and longbow → crossbow; horse and ram built
+  in code. Rogue (skirmisher, scout) and paladin (knight, teutonic knight) show no team colour yet: that's the
+  pending team-cell check.
+- **Waiting on the generator** (`coms/ROSTER-LOWPOLY.md`), in order: team-cell check on farmer, villager, rogue
+  and paladin; spear, pike, javelin, short bow and longbow props; the ram; clips (bow, throw, villager work);
+  a horse proposal in `RIDERS.md`. **Marcel decides on the Quaternius horse licence** (no redistribution since 2026).
+- **Not committed:** the work since `042c296` (wood from trees, silhouettes, units batch 1, lowpoly switch).
 
 ## Next step
 
-When a delivery arrives in `coms/`: copy it into `public/models/units/`, check it in the game
-(`?stress=36&stressUnit=<id>`, zoomed in), and reply in `coms/` with screenshots.
-If nothing has arrived, pick one item from the backlog.
+When a delivery arrives in `coms/` (team-cell re-exports, then the new weapon props): copy the files into
+`public/models/placeholder/gpg/`, swap the stand-ins in `src/view/models/catalog.ts`, check with
+`?stress=36&stressUnit=<id>`, and reply in `coms/` with screenshots. If nothing has arrived, pick one item from the
+backlog (first: a hand playtest per civ).
 
 ## Backlog
 
@@ -81,3 +88,18 @@ If nothing has arrived, pick one item from the backlog.
   man-at-arms, then two 3D versions. Marcel picked the sheet-painted 3D GLB; the sprite code and files were
   removed. Added team-mask recolouring. Sent `UNITS-3D-DECISION.md` to the generator. Set up `coms/` as the
   message folder.
+- **2026-11-30 · wood from trees.** The four log stacks were hidden behind trees in front of the camera, so Marcel
+  couldn't find wood. Every tree is now a wood source (right-click a tree with villagers); felled trees vanish and
+  open a path. Added team-coloured silhouettes for units hidden behind trees or buildings. Balance 28/32.
+  Fix: silhouettes first tinted every unit (two draws of the same mesh at equal depth); now only a tree or
+  building clearly in front of a unit triggers one.
+- **2026-11-30 · units batch 1.** Man-at-arms (re-export with mask and round shield), militia and long swordsman
+  from `coms/units/` (now `coms/archive/2-rts-sheet-painted/`) are in. Mask recolouring now maps lightness relative to the generator's team blue `#2E4A73`.
+  Replied in `UNITS-2-REPLY.md` (archived).
+- **2026-11-30 · change of course: lowpoly roster.** Marcel prefers the Heerschar figures. Decided: the `lowpoly`
+  style and one body per line (8 roles, all bodies already exist in the generator's workspace). Request sent as
+  `coms/ROSTER-LOWPOLY.md`. Cleaned up `coms/`: the sprite and `rts` topics moved to `coms/archive/`.
+- **2026-11-30 · lowpoly roster in the game.** Copied farmer, villager, rogue and paladin from the generator's
+  workspace; `catalog.ts` now follows the roster table (villagers alternate farmer / villager by id). Deleted the
+  `rts` GLBs and masks, the mask and blue-hue recolouring and the unlit material path. Updated `plan.md` §12,
+  `prompt.md` §0–2 and `art/README.md`.

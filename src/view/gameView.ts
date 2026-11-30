@@ -3,9 +3,9 @@ import { STRUCTURES } from '../data/structures';
 import type { MapDef } from '../data/schema';
 import type { AgeIndex, StructureId } from '../data/types';
 import { unitStats, structureStats } from '../sim/stats';
-import type { GameEvent, GameState, Structure, Unit } from '../sim/types';
+import type { GameEvent, GameState, ResourceSite, Structure, Unit } from '../sim/types';
 import { IsoCamera, TILE } from './camera';
-import { buildDecor, ResourceView } from './decor';
+import { buildDecor, ResourceView, type Decor } from './decor';
 import { Effects, ProjectileView } from './fx';
 import { rubble } from './models/buildings';
 import { banner, teamMaterial } from './models/kit';
@@ -44,6 +44,7 @@ export class GameView {
   private readonly sun: THREE.DirectionalLight;
   private readonly terrain: Terrain;
   private readonly resources = new ResourceView();
+  private readonly decor: Decor;
   private readonly projectiles = new ProjectileView();
   private readonly fx = new Effects();
   private readonly units = new Map<number, UnitView>();
@@ -95,7 +96,8 @@ export class GameView {
 
     this.terrain = createTerrain(map, this.renderer);
     this.scene.add(this.terrain.mesh);
-    this.scene.add(buildDecor(map));
+    this.decor = buildDecor(map);
+    this.scene.add(this.decor.group);
     this.scene.add(this.resources.root, this.projectiles.root, this.fx.root, this.ghost.root, this.towerRange, this.rally);
     this.towerRange.visible = false;
     banner(this.rally, teamMaterial(TEAM.def), 0, 0, 0, 1.6, 0.6);
@@ -160,6 +162,10 @@ export class GameView {
           break;
         case 'death':
           this.fx.death(e.x, e.y);
+          break;
+        case 'treeFelled':
+          this.decor.remove(e.decor);
+          this.fx.death(e.x + 0.5, e.y + 0.5);
           break;
         case 'bounty':
           this.overlay.bounty(e.x, e.y, e.gold);
@@ -321,6 +327,27 @@ export class GameView {
       const d = Math.hypot(v.x - mx, v.y - my);
       if (d < r && d < bestD) {
         best = u;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  /** The resource under the mouse: trees and piles are tested on screen, around their middle. */
+  pickSite(s: GameState, mx: number, my: number): ResourceSite | null {
+    let best: ResourceSite | null = null;
+    let bestD = Infinity;
+    const p = new THREE.Vector3();
+    const v = new THREE.Vector2();
+    for (const site of s.sites) {
+      if (site.amount <= 0 || site.type === 'farm') continue;
+      const tree = site.decor !== undefined;
+      p.set((site.x + 0.5) * TILE, tree ? 1.8 : 0.4, (site.y + 0.5) * TILE);
+      this.cam.toScreen(p, v);
+      const r = (tree ? 1.2 : 1.1) / this.cam.metresPerPx();
+      const d = Math.hypot(v.x - mx, (v.y - my) * (tree ? 0.6 : 1));
+      if (d < r && d < bestD) {
+        best = site;
         bestD = d;
       }
     }

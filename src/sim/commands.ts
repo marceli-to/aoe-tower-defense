@@ -58,7 +58,7 @@ export function placeError(s: GameState, type: StructureId, x: number, y: number
     const tc = s.structures.find((b) => b.id === s.tcId && !b.destroyed);
     if (tc) {
       const must: { x: number; y: number; touch: boolean }[] = [];
-      for (const site of s.sites) if (site.amount > 0 && site.type !== 'farm') must.push({ x: site.x, y: site.y, touch: site.type !== 'wood' });
+      for (const site of s.sites) if (site.amount > 0 && site.type !== 'farm' && site.decor === undefined) must.push({ x: site.x, y: site.y, touch: site.type !== 'wood' });
       for (const u of s.units) {
         if (u.side !== 'def' || u.state === 'dead') continue;
         const tx = Math.floor(u.x);

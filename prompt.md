@@ -12,9 +12,9 @@ detailed but readable at a small size, warm earthy colours, soft top-left sunlig
 
 | What | How | Output |
 |---|---|---|
-| Units, villagers, unique units | ChatGPT **turnaround sheet** (§2) → **game-pack-generator** → rigged, animated GLB | `public/models/units/*.glb` |
+| Units, villagers, unique units | **existing game-pack-generator `lowpoly` bodies + gear props** (§1.1; roster in `art/ROSTER-LOWPOLY.md`) | `public/models/placeholder/gpg/*.glb` (mapped in `src/view/models/catalog.ts`) |
 | Towers, buildings, siege, resources, decor | ChatGPT **prop sheet** (§3) → game-pack-generator prop mode → GLB | `public/models/props/*.glb` |
-| Horse (cavalry mount) | not from a sheet: Quaternius "Horse" (CC0, animated) or a gpg quadruped once available (§1.6) | GLB |
+| Horse (cavalry mount) | open: Quaternius "Horse" (licence no longer allows redistribution, Marcel decides) or a gpg quadruped (§1.6) | GLB |
 | Terrain | image generation → seamless textures for the splat shader (§4) | `public/textures/terrain/*` |
 | UI textures, icons, emblems | image generation (§5–6) | `public/ui/*` |
 
@@ -27,16 +27,15 @@ Rules for the sheets (from Tin Wolf):
 
 ## 1. Handoff for game-pack-generator → `art/GENERATOR.md`
 
-### 1.1 New style `rts` (folder `styles/rts/`)
-- **Look:** medieval, realistic-ish proportions (**not chibi**), about **6.5 heads tall**, slightly broad shoulders and
-  slightly oversized hands, weapons and shields, so silhouettes read when the unit is only ~50 px tall on screen.
-- **Surface:** like `painted`: a baked hand-painted texture with soft light from the top-left, gentle wear,
-  slightly desaturated earthy colours. This is what gives the pre-rendered 90s RTS feel.
-- **Budget:** 1,500–3,000 tris per unit (up to ~200 on screen), 1 material, a texture of 512² or smaller. Siege/buildings: see §3.
-- **Skeleton:** the standard KayKit `Rig_Medium` (same as Heerschar), so the clips and the `handslot.r/l` props work as in Heerschar.
-- **Team colour:** everything drawn **#2F5F8F blue** on the sheets (tabard, shield face, banner, plume) goes onto one
-  **team palette cell** (same mechanism as Heerschar's team cell 17). The game swaps it to red for the attacker with `recolor.ts`.
-- **Archetypes:** `soldier-m` (all military units), `villager-m` and `villager-f`.
+### 1.1 Style `lowpoly` (decided 2026-11-30, `art/ROSTER-LOWPOLY.md`)
+- **Look:** the generator's existing `lowpoly` chibi figures, the same as Heerschar (knight-lowpoly, shieldbearer,
+  berserker, archer, rogue, paladin, farmer, villager). Flat palette colours, no painted texture.
+- **One body per unit line.** Upgrades are shown by weapons, shields and armour, not by new models. The table
+  unit → body + gear is in `art/ROSTER-LOWPOLY.md`.
+- **Skeleton:** KayKit `Rig_Medium`, props on `handslot.r/l` with a `grip` point.
+- **Team colour:** palette **cell 17** (column 1, row 2 of the 8 × 8 palette). The game repaints it for both sides
+  with `recolor.ts`. No masks.
+- The earlier `rts` style (sheet-painted, realistic proportions) and pre-rendered sprites were tried and dropped.
 
 ### 1.2 Clips the game needs (fixed names in the GLB)
 
@@ -53,16 +52,12 @@ Rules for the sheets (from Tin Wolf):
 Search KayKit `Rig_Medium` clips first (Heerschar already uses many). Hand-keyframe only as a last resort.
 
 ### 1.3 Weapons & shields as separate prop GLBs
-Like Heerschar's knight: sword, spear/pike, longsword, axe, throwing axe, bow, longbow, crossbow, round shield,
-kite shield, all sized in metres with the `grip` point. Units share weapons, so a Militia and a Man-at-arms differ only in body and helmet.
+Lowpoly props sized in metres with a `grip` point (and `tip` where useful), like `prop-sword-knight`. Existing:
+knight sword, shieldbearer short sword, round shield, tower shield, berserker axes, crossbow. Requested: spear,
+pike (3.5 m), javelin, short bow, longbow, optionally a quiver.
 
-### 1.4 Shared parts (build once, reuse)
-| Slot | Parts |
-|---|---|
-| torso | padded gambeson, mail shirt + team tabard, plate + team surcoat (knight/teuton), leather jerkin (archer/skirmisher), peasant tunic (villager m), dress + apron (villager f), steppe coat (mongol) |
-| head | 3–4 neutral faces + beards; the game mixes them per unit for variety |
-| headwear | none, leather cap, kettle hat, nasal helmet, great helm, hood, fur hat, straw hat, head scarf |
-| legs/feet | hose + boots, mail chausses, peasant trousers + wraps |
+### 1.4 Bodies
+No new bodies; see the roster table. `character-healer`, `-wizard`, `-ranger` and `-dwarf` are not used.
 
 ### 1.5 Prop mode (buildings, towers, siege)
 - Size in metres (1 tile = 2 m), origin at the centre of the footprint on the ground.
@@ -79,6 +74,8 @@ the saddle point, or build a quadruped mode. Decide what's cheaper and report ba
 ---
 
 ## 2. Character sheets (ChatGPT)
+
+> **Not used any more for units** (lowpoly roster, §1.1). Kept for reference and for one-off new bodies.
 
 ### 2.1 Template: copy it, fill in [UNIT] and [OUTFIT]
 

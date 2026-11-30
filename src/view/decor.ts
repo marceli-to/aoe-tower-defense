@@ -5,6 +5,7 @@ import { TILE } from './camera';
 import { box, mat } from './models/kit';
 import { bakedGlb, bakedScenery, finalPropPath, type BakedProp } from './models/library';
 import { COLORS } from './palette';
+import { OCCLUDER_LAYER } from './post';
 
 /**
  * Trees, rocks and bushes (instanced, one draw per kind) and the resource sites. Final props
@@ -42,14 +43,21 @@ function propFor(type: DecorType): { prop: BakedProp; scale: number } | null {
   return { prop: p, scale: ph.size / Math.max(0.01, ph.by === 'height' ? p.height : p.size) };
 }
 
-export function buildDecor(map: MapDef): THREE.Group {
+export interface Decor {
+  group: THREE.Group;
+  /** Removes a felled tree (index into `map.decor`). */
+  remove(index: number): void;
+}
+
+export function buildDecor(map: MapDef): Decor {
   const g = new THREE.Group();
-  const byType = new Map<DecorType, MapDef['decor']>();
-  for (const d of map.decor) {
+  const where = new Map<number, { mesh: THREE.InstancedMesh; i: number }>();
+  const byType = new Map<DecorType, { d: MapDef['decor'][number]; index: number }[]>();
+  map.decor.forEach((d, index) => {
     const list = byType.get(d.type) ?? [];
-    list.push(d);
+    list.push({ d, index });
     byType.set(d.type, list);
-  }
+  });
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
@@ -59,7 +67,9 @@ export function buildDecor(map: MapDef): THREE.Group {
     const inst = new THREE.InstancedMesh(p.prop.geometry, p.prop.material, list.length);
     inst.castShadow = true;
     inst.receiveShadow = true;
-    list.forEach((d, i) => {
+    inst.layers.enable(OCCLUDER_LAYER);
+    list.forEach(({ d, index }, i) => {
+      where.set(index, { mesh: inst, i });
       const s = p.scale * d.scale;
       q.setFromAxisAngle(up, d.rot);
       m.compose(new THREE.Vector3(d.x * TILE, 0, d.y * TILE), q, new THREE.Vector3(s, s, s));
@@ -68,7 +78,16 @@ export function buildDecor(map: MapDef): THREE.Group {
     inst.instanceMatrix.needsUpdate = true;
     g.add(inst);
   }
-  return g;
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  return {
+    group: g,
+    remove(index) {
+      const w = where.get(index);
+      if (!w) return;
+      w.mesh.setMatrixAt(w.i, zero);
+      w.mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
 }
 
 /** Resource sites: berry bushes, gold and stone piles, log stacks. Shrink as they are used up. */
@@ -79,7 +98,8 @@ export class ResourceView {
   sync(sites: readonly ResourceSite[]): void {
     const seen = new Set<number>();
     for (const s of sites) {
-      if (s.type === 'farm') continue;
+      // Farms are buildings; trees are drawn by the decor.
+      if (s.type === 'farm' || s.decor !== undefined) continue;
       seen.add(s.id);
       let v = this.views.get(s.id);
       if (!v) {

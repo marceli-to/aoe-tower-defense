@@ -42,10 +42,10 @@
   "GGGGGGGgswwwsgggggggggggggggGdgddgdgggGG",
   "GGGGGGGswwwwsggggggggggggggggdgdgdgdggGG",
   "GGGGGswwwwwsgggggggggggggggggddgddddggGG",
-  "GGGswwwwwsggggggggGGGGggggggggddddgdGGGG",
+  "GGGswwwwwsggggggggGGGGggggggggddddgdggGG",
   "GGswwwwssgggggggggGGGGgggggggggdgdgdggGG",
-  "GwwwwssggGGgggggggGGGGggggGggggGggggGGGG",
-  "wwwwGGGGGGGGGGGGGGGGGGGGGgGggggGggggggGG",
+  "GwwwwssggGGgggggggGGGGggggggggggggggggGG",
+  "wwwwGGGGGGGGGGGGGGGGGGGGGGGgggggggggggGG",
   "wwwGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGggggGGG",
   "wwGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
  ],
@@ -83,11 +83,11 @@
   "......................ttbbbbb..bbbbbbb..",
   "........................bbbbbbbbbbbbbb..",
   "........................bbbbbbbbbbbbbb..",
-  "........................bbbbbbbbbbbbb...",
-  "........................bb.bbbbbbbbb....",
-  "........................bbb.bbbbbbbbb...",
-  "........................bb.b.bb.bbbb....",
-  "...........................bbb..bb..bb..",
+  "........................bbbbbbbbbbbbbb..",
+  "........................bb.bbbbbbbbbbb..",
+  "........................bbb.bbbbbbbbbb..",
+  "........................bbbb.bbbbbbbbb..",
+  "...........................bbbbbbb..bb..",
   ".................................bbbb...",
   "........................................"
  ],
@@ -2237,22 +2237,6 @@
    "rot": 0.02
   },
   {
-   "type": "pine",
-   "x": 36.57,
-   "y": 34.53,
-   "blocking": true,
-   "scale": 0.94,
-   "rot": 0.98
-  },
-  {
-   "type": "pine",
-   "x": 37.34,
-   "y": 34.45,
-   "blocking": true,
-   "scale": 1.03,
-   "rot": 4.96
-  },
-  {
    "type": "birch",
    "x": 38.7,
    "y": 34.59,
@@ -2339,38 +2323,6 @@
    "blocking": true,
    "scale": 1.15,
    "rot": 3.67
-  },
-  {
-   "type": "pine",
-   "x": 26.34,
-   "y": 36.62,
-   "blocking": true,
-   "scale": 1.03,
-   "rot": 3.59
-  },
-  {
-   "type": "birch",
-   "x": 31.35,
-   "y": 36.48,
-   "blocking": true,
-   "scale": 1.04,
-   "rot": 5.33
-  },
-  {
-   "type": "birch",
-   "x": 36.68,
-   "y": 36.47,
-   "blocking": true,
-   "scale": 1.1,
-   "rot": 5.15
-  },
-  {
-   "type": "pine",
-   "x": 37.55,
-   "y": 36.43,
-   "blocking": true,
-   "scale": 0.86,
-   "rot": 4.6
   },
   {
    "type": "birch",
@@ -2542,19 +2494,19 @@
   },
   {
    "type": "pine",
+   "x": 25.34,
+   "y": 37.62,
+   "blocking": true,
+   "scale": 1.03,
+   "rot": 1.25
+  },
+  {
+   "type": "pine",
    "x": 26.32,
    "y": 37.61,
    "blocking": true,
    "scale": 0.88,
    "rot": 5.03
-  },
-  {
-   "type": "birch",
-   "x": 31.47,
-   "y": 37.36,
-   "blocking": true,
-   "scale": 1.14,
-   "rot": 5.81
   },
   {
    "type": "oak",
@@ -3398,11 +3350,27 @@
   },
   {
    "type": "bush",
+   "x": 37.5,
+   "y": 34.5,
+   "blocking": false,
+   "scale": 1,
+   "rot": 0.9
+  },
+  {
+   "type": "bush",
    "x": 13.5,
    "y": 35.5,
    "blocking": false,
    "scale": 1,
    "rot": 2.12
+  },
+  {
+   "type": "rock",
+   "x": 37.5,
+   "y": 35.5,
+   "blocking": false,
+   "scale": 0.9,
+   "rot": 4.33
   },
   {
    "type": "rock",
@@ -3549,30 +3517,6 @@
    "x": 35,
    "y": 37,
    "amount": 2000
-  },
-  {
-   "type": "wood",
-   "x": 37,
-   "y": 33,
-   "amount": 3000
-  },
-  {
-   "type": "wood",
-   "x": 37,
-   "y": 35,
-   "amount": 3000
-  },
-  {
-   "type": "wood",
-   "x": 30,
-   "y": 37,
-   "amount": 3000
-  },
-  {
-   "type": "wood",
-   "x": 25,
-   "y": 37,
-   "amount": 3000
   }
  ],
  "startResources": {

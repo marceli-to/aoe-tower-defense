@@ -260,7 +260,8 @@ Build-phase music calm (e.g. "The Old Tower Inn"), wave music more intense ("Rin
 ## 12. Assets
 
 See **prompt.md**. Summary:
-- **Units, villagers, buildings, towers, siege:** image-generated reference sheets → **game-pack-generator** → GLBs (the Tin Wolf workflow, with handoff md files in `/art`).
+- **Units and villagers:** game-pack-generator's `lowpoly` chibi figures (the Heerschar look), one body per unit line, upgrades shown by gear (weapons, shields). Team colour on palette cell 17. Roster: `art/ROSTER-LOWPOLY.md`.
+- **Buildings, towers, siege:** image-generated reference sheets → **game-pack-generator** → GLBs (the Tin Wolf workflow, with handoff md files in `/art` and `~/Desktop/aoe-prompts/coms/`).
 - **Terrain textures, UI textures, icons, emblems:** image generation directly.
 - **Placeholders from day one:** Heerschar's KayKit and gpg figures for units, KayKit Medieval Hexagon buildings for structures, plain shapes for the rest. The game must be fully playable before the final art exists.
 
