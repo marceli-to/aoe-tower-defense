@@ -47,7 +47,7 @@ has commands and controls.
   is still a placeholder (gpg figures, buildings built in code, procedural terrain and icons).
 - **Waiting on the generator:** a reply to `coms/UNITS-3D-DECISION.md`, then, in order: sheet 16 (weapons and
   shields), a man-at-arms mask, militia (02), long swordsman (03), then the rest in sheet order.
-- **Not committed:** everything since the first push (the sprite test, the 3D man-at-arms, coms, this file).
+- Everything is committed and pushed.
 
 ## Next step
 
