@@ -8,8 +8,8 @@ export const TILE = 2;
  * dimetric). No rotation or tilt. Pans by edge scroll, arrow keys and middle-drag, clamped to the
  * map; three zoom steps, the middle one the classic scale (a 1.8 m unit is about 50 px tall).
  */
-const ELEVATION = THREE.MathUtils.degToRad(30);
-const AZIMUTH = THREE.MathUtils.degToRad(45);
+export const ELEVATION = THREE.MathUtils.degToRad(30);
+export const AZIMUTH = THREE.MathUtils.degToRad(45);
 /** Metres of world per screen pixel at the default zoom (a 1.8 m unit ≈ 50 px). */
 const METRES_PER_PX = 1.8 / 50;
 export const ZOOM_STEPS = [1.45, 1, 0.72] as const;

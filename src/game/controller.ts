@@ -184,7 +184,8 @@ export class GameController {
   /** Perf spike: N attackers of every kind spread along the lanes (they then walk and fight as usual). */
   private stress(n: number): void {
     const s = this.state;
-    const kinds = Object.keys(UNITS).filter((k) => k !== 'villager') as (keyof typeof UNITS)[];
+    const all = Object.keys(UNITS).filter((k) => k !== 'villager') as (keyof typeof UNITS)[];
+    const kinds = PARAMS.stressUnit && PARAMS.stressUnit in UNITS ? [PARAMS.stressUnit as keyof typeof UNITS] : all;
     s.phase = 'wave';
     s.wave = 1;
     for (let i = 0; i < n; i++) {
@@ -198,6 +199,8 @@ export class GameController {
       u.x = u.px = a.x + (b.x - a.x) * t + ((i * 0.53) % 1) - 0.5;
       u.y = u.py = a.y + (b.y - a.y) * t + ((i * 0.71) % 1) - 0.5;
       u.waypoint = k;
+      // A single-type check also gets defenders (blue) to compare both team colours.
+      if (PARAMS.stressUnit && i % 3 === 0) u.side = 'def';
     }
   }
 

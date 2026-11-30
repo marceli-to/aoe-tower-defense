@@ -4,6 +4,7 @@ import { GameController, type GameSetupInput } from '../game/controller';
 import { PARAMS } from '../game/params';
 import { preload, SCENERY_PATH } from '../view/models/library';
 import { unitModelPaths } from '../view/models/catalog';
+import { preloadMasks } from '../view/models/library';
 import { listAssets } from '../view/manifest';
 import { settings } from '../settings/settings';
 import TopBar from './hud/TopBar.vue';
@@ -26,7 +27,7 @@ const menu = ref(false);
 onMounted(async () => {
   // Every GLB the game may show, loaded once before the battle starts.
   const props_ = listAssets('models/props/');
-  await preload([...unitModelPaths(), SCENERY_PATH, ...props_]);
+  await Promise.all([preload([...unitModelPaths(), SCENERY_PATH, ...props_]), preloadMasks()]);
   loading.value = false;
   const g = new GameController(canvas.value!, overlay.value!, props.setup);
   game.value = g;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { assetUrl, hasAsset } from '../manifest';
+import { assetUrl, hasAsset, listAssets } from '../manifest';
 
 /**
  * Loads GLBs once: the final art from game-pack-generator (`models/units/unit_<id>.glb`,
@@ -133,4 +133,34 @@ function stripTo(g: THREE.BufferGeometry): THREE.BufferGeometry {
     if (attr) out.setAttribute(a, attr);
   }
   return out;
+}
+
+// ---------- Team masks for sheet-painted units ----------
+
+const masks = new Map<string, HTMLImageElement>();
+
+const maskPath = (glbPath: string): string => glbPath.replace(/\.glb$/, '.mask.png');
+
+/** Loads the team masks that exist next to unit GLBs (`models/units/unit_<id>.mask.png`). */
+export async function preloadMasks(): Promise<void> {
+  const paths = listAssets('models/units/').filter((p) => p.endsWith('.mask.png'));
+  await Promise.all(
+    paths.map(
+      (p) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            masks.set(p, img);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = assetUrl(p);
+        }),
+    ),
+  );
+}
+
+/** The team mask for a unit GLB, if one was delivered. */
+export function teamMask(glbPath: string): HTMLImageElement | null {
+  return masks.get(maskPath(glbPath)) ?? null;
 }

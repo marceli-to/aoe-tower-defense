@@ -17,6 +17,8 @@ export const PARAMS = {
   map: q.get('map'),
   /** Perf spike (plan §3): spawn this many animated attackers at once. */
   stress: q.has('stress') ? Math.max(1, Math.min(400, Number(q.get('stress')) | 0)) : 0,
+  /** Perf spike / look check: only this unit type (e.g. `stressUnit=man_at_arms`). */
+  stressUnit: q.get('stressUnit'),
   /** Debug: game speed multiplier. */
   speed: q.has('speed') ? Math.max(0.1, Math.min(16, Number(q.get('speed')) || 1)) : 1,
 };

@@ -6,8 +6,11 @@ import type { Unit } from '../sim/types';
 import { TILE } from './camera';
 import { box, cyl, mat } from './models/kit';
 import { CLIP_NAMES, unitLook, type ClipPurpose, type UnitLook } from './models/catalog';
-import { loaded } from './models/library';
-import { recolored } from './models/recolor';
+import { loaded, teamMask } from './models/library';
+import { recolored, recoloredBlue, recoloredMask } from './models/recolor';
+
+/** The muted red the sheet-painted units use for the attacker (matches the sheets' muted blue). */
+export const TEAM_RED_PAINTED = '#8f3528';
 import { COLORS, TEAM } from './palette';
 
 /**
@@ -38,6 +41,21 @@ function teamMaterial(src: THREE.Material, side: Side, key: string): THREE.Mater
   let m = teamMats.get(k);
   if (m) return m;
   const s = src as THREE.MeshStandardMaterial;
+  if ((src as THREE.MeshBasicMaterial).isMeshBasicMaterial) {
+    // Unlit and hand-painted (KHR_materials_unlit): the light is in the paint. Blue is the colour it
+    // is painted in, so only the attacker is recoloured, by hue.
+    // With a team mask next to the GLB (`unit_<id>.mask.png`) only the masked pixels change; without one, every clearly blue pixel.
+    const mask = teamMask(key);
+    const map =
+      s.map && side === 'att'
+        ? mask
+          ? recoloredMask(s.map, mask, TEAM_RED_PAINTED, `${key}:${s.map.uuid}:${side}`)
+          : recoloredBlue(s.map, TEAM_RED_PAINTED, `${key}:${s.map.uuid}:${side}`)
+        : s.map;
+    m = new THREE.MeshBasicMaterial({ map, color: 0xffffff, transparent: s.transparent, alphaTest: s.alphaTest });
+    teamMats.set(k, m);
+    return m;
+  }
   const map = s.map ? recolored(s.map, [{ cell: TEAM_CELL, rows: 8, color: TEAM[side] }], `${key}:${s.map.uuid}:${side}`) : null;
   // Lambert reads closer to the painted pre-rendered look and is cheaper than PBR.
   m = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : s.color, transparent: s.transparent, alphaTest: s.alphaTest });

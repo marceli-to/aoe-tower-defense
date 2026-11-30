@@ -3,7 +3,7 @@
 A hybrid tower defence in the look of a classic late-90s isometric RTS: build towers along two
 roads, train a small army, gather with villagers, advance through four ages and hold the Town
 Center against twenty waves from an adaptive bot. Working title; the full brief is `plan.md`,
-the asset pipeline `prompt.md`, progress and next steps `NEXT.md`.
+the asset pipeline `prompt.md`, progress, decisions and the next step `PROGRESS.md` (start every session there).
 
 Vite + TypeScript + Three.js 0.187 (battlefield) + Vue 3 + Tailwind 4 (UI), Vitest, zod. Built on
 the Heerschar and Tin Wolf code (see `CREDITS.md`).

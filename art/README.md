@@ -17,7 +17,13 @@ Prompts to paste into ChatGPT, one new message each (prompt.md §0), are already
 (Re-generate them from prompt.md with `node tools/art-prompts.mjs` if you change the templates.)
 Sheets then go to game-pack-generator with `art/GENERATOR.md` as the handoff.
 
-## Units → `public/models/units/unit_<id>.glb`
+Communication with game-pack-generator goes through `~/Desktop/aoe-prompts/coms` (copies of the decisions are kept
+in `art/`).
+
+## Units → `public/models/units/unit_<id>.glb` (+ `unit_<id>.mask.png`)
+
+3D, with the turnaround sheet painted on and an unlit material. Spec: `art/UNITS-3D-DECISION.md`. The team mask is a
+greyscale PNG in the texture's UV layout (white = team); without it the game recolours the clearly blue pixels.
 
 | id | sheet |
 |---|---|
@@ -36,14 +42,14 @@ Sheets then go to game-pack-generator with `art/GENERATOR.md` as the handoff.
 | `mangudai` | 14 (rider) |
 | `teutonic_knight` | 15 |
 | `battering_ram` | 40 (siege, as a unit GLB) |
-| `horse` | Quaternius or gpg quadruped (prompt.md §1.6), with a `saddle` empty — not wired yet: riders still sit on the code-built horse (see NEXT.md) |
+| `horse` | Quaternius or gpg quadruped (prompt.md §1.6), with a `saddle` empty — not wired yet: riders still sit on the code-built horse (see PROGRESS.md) |
 
 Weapons are expected inside the unit GLB (parented to `handslot.r` / `handslot.l`) or baked in.
 Clip names the game looks for, in order (first match wins), see `src/view/models/catalog.ts`:
 `idle`, `walk`, `run`, `die`, `attack_melee`, `attack_bow`, `attack_crossbow`, `attack_throw`,
 `chop`, `mine`, `forage`, `build`, `carry_walk`, `ride_idle`, `ride_attack`.
-Team colour: palette cell 17 (column 1, row 2 of the 8 × 8 gpg palette), painted #2F5F8F; the game
-repaints it red for the attacker.
+Team colour: the painted blue parts, marked in the mask; the game repaints them red for the attacker. (Older
+palette-style GLBs: cell 17, column 1, row 2 of the 8 × 8 palette.)
 
 ## Props → `public/models/props/<id>.glb`
 
