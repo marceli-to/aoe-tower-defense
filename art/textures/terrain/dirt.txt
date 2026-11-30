@@ -1,0 +1,3 @@
+Seamless tileable top-down ground texture for a late-1990s isometric strategy game,
+hand-painted look, soft even light, slightly desaturated earthy colours,
+dry trampled dirt with small pebbles, no objects, no shadows from objects, no perspective, flat orthographic top view.

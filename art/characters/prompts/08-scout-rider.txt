@@ -1,0 +1,22 @@
+Character turnaround sheet of one original game character: a light cavalry scout (rider only) for a medieval
+real-time strategy game seen from a high isometric camera.
+
+Style: stylised 3D game asset in the look of late-1990s pre-rendered strategy games:
+realistic-ish proportions, NOT chibi: about 6.5 heads tall, slightly broad shoulders,
+slightly oversized hands, weapons and shield so the silhouette reads at a small size.
+Hand-painted textures with soft light from the top left, gentle wear and dirt,
+slightly desaturated earthy colours. Simple neutral face, no gore.
+
+Outfit: leather armour, team cape, open helmet, riding boots
+Every part in the team colour is a flat strong blue (#2F5F8F): cape.
+Colour palette limited to about 7 colours, including the team blue.
+
+Layout: three views side by side in one row, left to right: FRONT view, SIDE view
+(character facing left), BACK view. Strict orthographic views, no perspective, no
+three-quarter angles. Same character, same size and same height in all three views,
+feet resting on the same horizontal line, whole body visible with space around it.
+Pose: sitting astride an invisible horse, legs apart and bent at the knee as if in a saddle, arms forward holding invisible reins. No horse.
+Empty hands, no weapon, no shield (weapons and shields are separate sheets).
+
+Plain flat light grey background (#E8E8E8), no ground shadow, no floor, no text,
+no labels, no frames, no extra characters.

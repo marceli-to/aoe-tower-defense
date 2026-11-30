@@ -1,0 +1,18 @@
+Prop reference sheet of one original game object, made to match the art style of the
+attached sheets exactly. It belongs to a medieval real-time strategy game seen from a
+high isometric camera.
+
+Style: stylised 3D game asset in the look of late-1990s pre-rendered strategy games:
+hand-painted textures, soft light from the top left, gentle wear, slightly desaturated
+earthy colours (warm stone grey, timber brown, terracotta and slate roofs, thatch),
+bold readable silhouette, details chunky enough to read when small.
+
+Object: a medieval town center in the Dark Age: a long timber hall with a thatched roof and a fenced yard, 3×3 tiles, 6 × 6 × 6 m.
+Team colour parts are a flat strong blue (#2F5F8F): a banner by the door.
+
+Layout: three views side by side in one row, left to right: FRONT view, SIDE view, TOP view.
+Strict orthographic views, no perspective, no three-quarter angles. Same object at the same
+scale in all views, standing on the same horizontal line, the whole object visible with
+space around it. No characters, no effects, no ground.
+
+Plain flat light grey background (#E8E8E8), no shadow, no floor, no text, no labels, no frames.

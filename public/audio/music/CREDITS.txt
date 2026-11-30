@@ -1,0 +1,10 @@
+Music in this folder (from Heerschar: trimmed, loudness-normalised and re-encoded to AAC by tools/music.mjs):
+
+build.m4a        "Medieval: The Old Tower Inn" (loop version) by RandomMind
+                 opengameart.org/content/medieval-the-old-tower-inn - CC0 1.0
+wave.m4a         "Ringing of Steel" by Alexandr Zhelanov
+                 opengameart.org/content/ringing-of-steel - CC BY 4.0 (creativecommons.org/licenses/by/4.0/)
+victory.m4a      "VICTORY" from "Fanfares" by Spring Spring
+                 opengameart.org/content/fanfares - CC BY 4.0 (creativecommons.org/licenses/by/4.0/)
+defeat.m4a       "sadending1" from "Game Over Sad Short Music Clips" by Robin Lamb
+                 opengameart.org/content/game-over-sad-short-music-clips - CC0 1.0
